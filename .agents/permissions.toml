@@ -1,9 +1,6 @@
+# A committed `allow` holds only Bash prefixes. Read, Edit, Write, Glob and Grep
+# fall through to the session's permission mode like any unlisted tool.
 allow = [
-  "Edit",
-  "Write",
-  "Read",
-  "Glob",
-  "Grep",
   "Bash(git status:*)",
   "Bash(git diff:*)",
   "Bash(git log:*)",
@@ -30,10 +27,11 @@ allow = [
   "Bash(go install:*)",
   # Local and reversible, and a commit still passes the hook that keeps agent
   # and provider names out of published Git metadata. Sending it anywhere is
-  # `git push`, which stays in `ask` below.
+  # `git push`, allowed below but still checked by the pre-push gate.
   "Bash(git commit:*)",
-  # Running the gate is reading: gofmt, vet, build, test. Only `install` and
-  # `uninstall`, which mutate local Git config, stay in `ask`.
+  # Running the gate is reading: gofmt, vet, build, test. Of the scripts that
+  # change local Git config, `install` is allowed below and `uninstall` is
+  # denied.
   "Bash(.githooks/pre-push:*)",
   # Ordinary unattended work: resolving Go module dependencies and publishing a
   # branch. These sat in `ask`, which on Codex compiles to a prefix rule and,
@@ -47,23 +45,13 @@ allow = [
   "Bash(.githooks/install:*)",
 ]
 
-# `ask` is the only list that survives every permission mode. An entry here
-# prompts in auto mode and in bypassPermissions alike, where `allow`, `deny` and
-# the auto-mode classifier all behave differently. That makes it the expensive
-# list, so it holds what is worth stopping a session for and nothing that merely
-# has a side effect — a prompt spent on something `git checkout` undoes is a
-# prompt not read carefully when it matters.
-ask = [
-  # `uninstall` removes the repository's quality gate. That is not pipeline
-  # work and stays the developer's call, never the agent's.
-  "Bash(.githooks/uninstall:*)",
-]
+# There is no `ask` list: a committed ask prompts every contributor in every
+# mode, and the compiler refuses one. What used to sit there is denied below.
 
 # The write-mode `sync-rules.py` / `compiler.py` invocations are deliberately
-# absent from `ask`. They are prefixes of their own allowed `--check` forms, and
-# the Codex policy compiles `ask` into prefix rules while ignoring `allow`, so
-# an explicit entry would make the read-only checks prompt too. With no entry
-# they fall through to `default_mode = "default"`, which prompts anyway.
+# unlisted. They fall through to the session's permission mode: the auto-mode
+# classifier under this repository's `default_mode = "auto"`, a prompt in
+# `default`.
 
 # Deny is defense-in-depth, not the security boundary. Claude matches Bash
 # rules on literal command prefixes, so a rewritten equivalent bypasses any
@@ -71,7 +59,7 @@ ask = [
 # prompt in `default` mode, plus the Codex read-only/workspace sandbox profiles.
 deny = [
   # Local credentials. Read, Write, and Edit are kept symmetric: denying only
-  # Read would still let a blanket-allowed Write clobber a credential file.
+  # Read would still let a permitted Write clobber a credential file.
   # Trello tokens belong in the OS keychain or the environment, never on disk
   # in the repo — see .agents/rules/secrets.md.
   "Read(./.env*)",
@@ -118,6 +106,9 @@ deny = [
   # parses the command. These entries stop the two literal forms earlier.
   "Bash(git push --no-verify:*)",
   "Bash(git config --local core.hooksPath:*)",
+  # `uninstall` removes the repository's quality gate. That stays the
+  # developer's call, run by hand, never the agent's.
+  "Bash(.githooks/uninstall:*)",
   "Bash(git checkout --orphan:*)",
   "Bash(rm -rf:*)",
   "Bash(rm -fr:*)",

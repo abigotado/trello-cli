@@ -12,9 +12,10 @@ Install it once per clone:
 .githooks/install
 ```
 
-This sets `core.hooksPath`. Installing and uninstalling mutate local Git config
-and are the developer's decision, never the agent's — which is why they sit in
-`ask`, not `allow`, in `.agents/permissions.toml`.
+This sets `core.hooksPath`. Installing restores the repository's own gate, so
+`.githooks/install` is in `allow` in `.agents/permissions.toml`. Uninstalling
+removes the gate and stays the developer's decision, which is why
+`.githooks/uninstall` is denied to agents; a developer runs it by hand.
 
 `git push --no-verify` and `git config --local core.hooksPath` are denied. The
 `pre_push_guard` hook in `.agents/hooks.toml` is the real enforcement: prefix
