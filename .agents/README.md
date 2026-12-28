@@ -11,7 +11,7 @@ under this directory is committed; the provider-specific output is generated.
 | `rules/*.md` | scoped working rules, routed from the root `AGENTS.md` |
 | `skills/*/SKILL.md` + `skills/*/agents/openai.yaml` | cross-provider skills |
 | `hooks.toml` + `hooks/*` | pre- and post-tool-use hooks |
-| `permissions.toml` | explicit allow / ask / deny policy |
+| `permissions.toml` | explicit allow / deny policy |
 | `providers/*.toml` | provider adapter settings |
 | `scripts/sync-rules.py` | Cursor rule mirror sync |
 | `tests/` | harness unit tests |

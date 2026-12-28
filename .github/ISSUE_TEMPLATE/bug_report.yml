@@ -34,7 +34,7 @@ body:
       label: Command
       description: The exact invocation, with any credential redacted.
       render: console
-      placeholder: trello-cli cards create --board Bangr --list Doing --name "Fix login"
+      placeholder: trello-cli cards create --board Acme --list Doing --name "Fix login"
     validations:
       required: true
 
